@@ -73,3 +73,7 @@ To have new sessions pick up unfinished work automatically, set `TASK_PANE_CARRY
 - `adapters/*`: one adapter per agent. The Claude Code plugin keeps a copy of `core/src/tasks.ts`, because an installed plugin can't import files outside its own folder. Run `pnpm sync:claude-code` after changing the original.
 
 TypeScript runs directly on Node 23.6+, so there's no build step. `pnpm check` runs the linters, type checks and tests. The reasoning behind the main design choices is in [DECISIONS.md](../DECISIONS.md).
+
+## Releasing
+
+The version lives in the root `package.json`. `pnpm version:bump patch` (or `minor`, `major`, or an exact version) updates it everywhere it appears, including the Claude Code plugin manifest, and `pnpm lint` fails if any copy disagrees. Push the bump to `main`: once CI passes, it tags the commit and publishes a GitHub Release listing the commits since the previous one. Claude Code users then get the new version with `/plugin update`; everyone else updates with `git pull`.

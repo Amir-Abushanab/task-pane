@@ -34,3 +34,39 @@ jobs:
         run: pnpm -r --filter '!@task-pane/claude-code' typecheck
       - name: Test
         run: pnpm -r --no-bail --filter '!@task-pane/claude-code' test
+
+  # When a push to main carries a version with no tag yet, tag it and publish a
+  # GitHub Release listing the commits since the last one. Bump with `pnpm version:bump patch`.
+  release:
+    needs: check
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Release if the version is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "$tag already released"
+            exit 0
+          fi
+          previous=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          {
+            if [ -n "$previous" ]; then
+              echo "## Changes since $previous"
+              echo
+              git log --no-merges --format='- %s' "$previous..HEAD"
+            else
+              echo "First release."
+            fi
+          } > notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md

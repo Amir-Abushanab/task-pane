@@ -1,18 +1,20 @@
 {
   "name": "task-pane",
   "private": true,
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "oxlint --deny-warnings && oxfmt --check && depcruise packages adapters && knip && sherif && ./scripts/sync-claude-code.sh --check",
+    "lint": "oxlint --deny-warnings && oxfmt --check && depcruise packages adapters && knip && sherif && ./scripts/sync-claude-code.sh --check && node scripts/version.mjs check",
     "lint:code": "oxlint --deny-warnings",
     "lint:deps": "depcruise packages adapters",
     "lint:unused": "knip",
     "lint:packages": "sherif",
     "format": "oxfmt",
     "check": "pnpm lint && pnpm typecheck && pnpm test",
-    "sync:claude-code": "./scripts/sync-claude-code.sh"
+    "sync:claude-code": "./scripts/sync-claude-code.sh",
+    "version:bump": "node scripts/version.mjs"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
