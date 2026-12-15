@@ -20,10 +20,16 @@ const targets = [
   json('packages/tui/package.json'),
   ...['antigravity', 'claude-code', 'codex', 'opencode', 'pi'].map(a => json(`adapters/${a}/package.json`)),
   json('adapters/claude-code/.claude-plugin/plugin.json'),
-  { file: 'adapters/codex/src/statusline.ts', pattern: /(serverInfo: \{ name: 'task-pane', version: ')(\d+\.\d+\.\d+)(')/ },
+  {
+    file: 'adapters/codex/src/statusline.ts',
+    pattern: /(serverInfo: \{ name: 'task-pane', version: ')(\d+\.\d+\.\d+)(')/,
+  },
   { file: 'adapters/antigravity/src/mcp.ts', pattern: /(const VERSION = ')(\d+\.\d+\.\d+)(')/ },
   { file: 'adapters/antigravity/src/plugin.ts', pattern: /(version: ')(\d+\.\d+\.\d+)(')/ },
-  { file: 'adapters/antigravity/src/view.html', pattern: /(Info: \{ name: 'task-pane', version: ')(\d+\.\d+\.\d+)(')/g },
+  {
+    file: 'adapters/antigravity/src/view.html',
+    pattern: /(Info: \{ name: 'task-pane', version: ')(\d+\.\d+\.\d+)(')/g,
+  },
 ]
 
 const current = JSON.parse(read('package.json')).version
