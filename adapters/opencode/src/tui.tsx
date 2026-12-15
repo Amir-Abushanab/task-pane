@@ -341,8 +341,8 @@ async function moveList(
     const who = harnessLabel(f.other.harness)
     say(
       verb === 'take'
-        ? `Took over ${who}'s list. The agent hears at its next step.`
-        : `Gave the list to ${who}. It hears at its next step.`,
+        ? `Took over ${who}'s list. The agent will see it at its next step.`
+        : `Gave the list to ${who}. It will see it at its next step.`,
       'success',
     )
   } catch (e) {

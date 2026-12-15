@@ -433,7 +433,7 @@ test('do next, hide done, copy and the focus badge with Windows key names', asyn
   const list = async () => JSON.stringify(await ui.drawn({ in: 'list' })).match(/First|Second|Third/g) ?? []
 
   // Check off First, then n on Third: it goes first among the open tasks
-  // and the agent hears at once.
+  // and the agent is told at once.
   await ui.key({ key: 'space', in: 'list' })
   await calls.clock.settle()
   await ui.key({ key: 'G', shift: true, in: 'list' })
@@ -577,7 +577,9 @@ test('without TASK_PANE_CARRY_HOURS a new session leaves other lists alone; /tas
   await calls.clock.settle()
   expect(JSON.parse(files['/tp/sessions/pi/p1.json']!).handedTo).toBeUndefined()
   expect((await command($, 'take codex')).text).toBe('No unfinished Codex task list in this folder to take over.')
-  expect((await command($, 'take pi')).text).toBe("Took over pi's list (1 task). The agent hears at its next step.")
+  expect((await command($, 'take pi')).text).toBe(
+    "Took over pi's list (1 task). The agent will see it at its next step.",
+  )
   expect(JSON.parse(files['/tp/sessions/pi/p1.json']!).handedTo.harness).toBe('claude-code')
   // The note waits for the summary, then goes.
   await calls.clock.settle()
@@ -654,7 +656,7 @@ test("a new session takes over the folder's unfinished Codex list, marks it hand
   expect(mine.tasks.map((t: { text: string }) => t.text)).toEqual(['Write the parser', 'Write tests'])
   expect(appended.length).toBe(1)
   expect(appended[0]).toContain('from another coding agent (Codex)')
-  expect(appended[0]).toContain('Where it stands:\n- The parser is half done')
+  expect(appended[0]).toContain('Progress so far:\n- The parser is half done')
   expect(appended[0]).toContain('- Write the parser (was in progress)')
 })
 

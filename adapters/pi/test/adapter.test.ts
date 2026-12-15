@@ -595,7 +595,7 @@ test("a new pi session takes over the folder's unfinished Claude Code list, summ
     c.start({ ...ctx, cwd: work })
     const msg = c.onPrompt('go on', true)
     assert.match(msg?.content ?? '', /from another coding agent \(Claude Code\)/)
-    assert.match(msg?.content ?? '', /Where it stands:\n- The changelog is written/)
+    assert.match(msg?.content ?? '', /Progress so far:\n- The changelog is written/)
   } finally {
     fs.rmSync(work, { recursive: true, force: true })
   }
@@ -619,7 +619,7 @@ test("/tasks take and give, and H through pi's own pick list", async () => {
     })
     assert.equal(await c.move('take', 'opencode'), 'No unfinished OpenCode task list in this folder to take over.')
     answers.push('- nothing tagged yet')
-    assert.equal(await c.pickMove(), "Took over Codex's list (1 task). The agent hears at its next step.")
+    assert.equal(await c.pickMove(), "Took over Codex's list (1 task). The agent will see it at its next step.")
     assert.match(offered[0]![0]!, /^Codex "Release prep"/)
     assert.deepEqual(
       c.s.tasks.map(t => t.text),
@@ -627,7 +627,7 @@ test("/tasks take and give, and H through pi's own pick list", async () => {
     )
     assert.equal(c.s.handoff?.summary, '- nothing tagged yet')
     update('claude-code', 'cc', s => ({ ...s, cwd: work }))
-    assert.equal(await c.move('give', 'claude'), 'Gave this list to Claude Code. It hears at its next step.')
+    assert.equal(await c.move('give', 'claude'), 'Gave this list to Claude Code. It will see it at its next step.')
   } finally {
     process.env.TASK_PANE_CARRY_HOURS = '6'
     fs.rmSync(work, { recursive: true, force: true })

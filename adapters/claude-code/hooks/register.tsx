@@ -488,7 +488,7 @@ async function takeFound($: $, f: Found): Promise<string> {
   const n = await takeOver($, f)
   return n === null
     ? 'Could not take that list over.'
-    : `Took over ${harnessLabel(f.doc.harness)}'s list (${f.doc.tasks.length} task${f.doc.tasks.length === 1 ? '' : 's'}). The agent hears at its next step.`
+    : `Took over ${harnessLabel(f.doc.harness)}'s list (${f.doc.tasks.length} task${f.doc.tasks.length === 1 ? '' : 's'}). The agent will see it at its next step.`
 }
 
 /** This list goes into another agent's session file, which that agent reads at its next step. */
@@ -539,7 +539,7 @@ async function giveTo($: $, { file }: Found): Promise<string> {
   const harness = typeof doc.harness === 'string' ? doc.harness : 'agent'
   sharedHandedTo = { harness, session: typeof doc.session === 'string' ? doc.session : '', at: Date.now() }
   void mirror($, mine)
-  return `Gave this list to ${harnessLabel(harness)}. It hears at its next step.`
+  return `Gave this list to ${harnessLabel(harness)}. It will see it at its next step.`
 }
 
 /** The other agent's last few steps, for the summary. */

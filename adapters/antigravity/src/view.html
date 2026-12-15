@@ -593,7 +593,7 @@
           refresh()
         })
         $('send').addEventListener('click', () =>
-          op({ op: 'send' }).then(() => say('Your edits go to the agent at its next step')),
+          op({ op: 'send' }).then(() => say('The agent gets your edits at its next step')),
         )
         $('undo').addEventListener('click', () => op({ op: 'undo' }))
         $('hide').addEventListener('click', () => op({ op: 'hideDone' }))

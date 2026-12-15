@@ -346,7 +346,7 @@ test("a new session takes over the folder's unfinished Codex list and sends the 
     assert.equal(load('codex', 'cx').handedTo?.harness, 'opencode')
     const note = JSON.stringify(f.sent)
     assert.match(note, /from another coding agent \(Codex\)/)
-    assert.match(note, /Where it stands:\\n- The tokenizer is fixed/)
+    assert.match(note, /Progress so far:\\n- The tokenizer is fixed/)
   } finally {
     process.env.TASK_PANE_CARRY_HOURS = '0'
     fs.rmSync(work, { recursive: true, force: true })
@@ -364,13 +364,16 @@ test('/task-pane take and give move lists between agents in the folder, with the
     f.setAnswer('- The tokenizer is fixed')
     const a = createAdapter(f.host, { now, cwd: work })
     assert.equal(await a.command(sid, 'take codex'), 'No unfinished Codex task list in this folder to take over.')
-    assert.equal(await a.command(sid, 'take pi'), "Took over pi's list (1 task). The agent hears at its next step.")
+    assert.equal(
+      await a.command(sid, 'take pi'),
+      "Took over pi's list (1 task). The agent will see it at its next step.",
+    )
     assert.equal(load('opencode', sid).handoff?.summary, '- The tokenizer is fixed')
     assert.equal(f.sent.length, 0, 'an idle agent is not woken')
     await a.prompt(sid, 'go')
     assert.match(JSON.stringify(f.sent), /from another coding agent \(pi\)/)
     update('claude-code', 'cc1', s => ({ ...s, cwd: work }))
-    assert.equal(await a.command(sid, 'give claude'), 'Gave this list to Claude Code. It hears at its next step.')
+    assert.equal(await a.command(sid, 'give claude'), 'Gave this list to Claude Code. It will see it at its next step.')
     assert.deepEqual(
       load('claude-code', 'cc1').tasks.map(t => t.text),
       ['Fix the parser'],

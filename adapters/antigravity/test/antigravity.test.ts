@@ -397,7 +397,10 @@ test('the view gives a list away or takes one over, through the choices and move
     const r = (await moveTool({ session: CONV, verb: 'take', target: c.options[0]!.token }, async () => ({
       text: '- not tagged yet',
     }))) as { structuredContent: { message: string } }
-    assert.equal(r.structuredContent.message, "Took over Codex's list (1 task). The agent hears at its next step.")
+    assert.equal(
+      r.structuredContent.message,
+      "Took over Codex's list (1 task). The agent will see it at its next step.",
+    )
     assert.equal(load(HARNESS, CONV).handoff?.summary, '- not tagged yet')
     // Over JSON-RPC too: the move answers once the summary is in (here a stub command, not agy).
     process.env.TASK_PANE_ASK_CMD = 'true'

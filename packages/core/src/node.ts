@@ -466,7 +466,7 @@ export async function takeList(
   if (!s) return { isDone: false, text: 'That list is empty.', session: null }
   return {
     isDone: true,
-    text: `Took over ${harnessLabel(src.harness)}'s list (${n} task${n === 1 ? '' : 's'}). The agent hears at its next step.`,
+    text: `Took over ${harnessLabel(src.harness)}'s list (${n} task${n === 1 ? '' : 's'}). The agent will see it at its next step.`,
     session: s,
   }
 }
@@ -482,7 +482,9 @@ export async function giveList(
   const s = await handoff(me, f.other, opt.ask === undefined ? {} : { ask: opt.ask })
   return {
     isDone: Boolean(s),
-    text: s ? `Gave this list to ${harnessLabel(f.other.harness)}. It hears at its next step.` : 'That list is empty.',
+    text: s
+      ? `Gave this list to ${harnessLabel(f.other.harness)}. It will see it at its next step.`
+      : 'That list is empty.',
     session: s,
   }
 }

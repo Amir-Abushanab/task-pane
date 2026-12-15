@@ -1,77 +1,75 @@
-# task-pane: the full guide
+# task-pane guide
 
-The coding agent's task list in a pane beside it. A cheap side model reads the conversation and keeps the list, so the agent makes no tool calls for it and its context stays clean. You reorder, nest, check off, edit, add and delete tasks; your edits reach the agent as one short note at its next step.
+task-pane shows a coding agent's task list in a pane beside it. A small, cheap model (the tracker) reads the conversation and keeps the list up to date, so the agent makes no tool calls for it and nothing is added to its context. You can reorder, nest, check off, edit, add and delete tasks. The agent gets a short summary of your changes before its next step.
 
-| Harness | Where the list shows | How your edits reach the agent | Folder |
+| Agent | Where the list appears | How your edits reach the agent | Folder |
 |---|---|---|---|
-| Claude Code | Its own pane (terminal, desktop app) | A note appended at the next step | `adapters/claude-code` |
-| OpenCode | Sidebar and a session panel | Queued synthetic message | `adapters/opencode` |
-| pi | Overlay on the right | `steer` message | `adapters/pi` |
-| Codex CLI | The terminal pane, plus a status line | Hook context at the next tool call | `adapters/codex` |
-| Antigravity | App side panel; terminal pane elsewhere | `injectSteps` before the next step | `adapters/antigravity` |
+| Claude Code | Its own pane (terminal and desktop app) | A note added before its next step | `adapters/claude-code` |
+| OpenCode | Sidebar and a session panel | A queued synthetic message | `adapters/opencode` |
+| pi | An overlay on the right | A `steer` message | `adapters/pi` |
+| Codex CLI | The terminal pane, plus the status line | Hook context at the next tool call | `adapters/codex` |
+| Antigravity | A side panel in the app, the terminal pane elsewhere | `injectSteps` before the next step | `adapters/antigravity` |
 
-Every adapter writes the same file per session, `~/.task-pane/sessions/<harness>/<session>.json`, so the terminal pane works with all of them.
+Every adapter stores each session in the same format, at `~/.task-pane/sessions/<agent>/<session>.json`, so the terminal pane works with all of them.
 
-## The terminal pane
+## Terminal pane
 
 ```sh
-packages/tui/bin/task-pane open      # split beside this pane (tmux or Rex)
-packages/tui/bin/task-pane           # or run it in a split of your own
-packages/tui/bin/task-pane status    # one line for a tmux status bar
+packages/tui/bin/task-pane open      # open in a split next to this one (tmux or Rex)
+packages/tui/bin/task-pane           # or run it in a split you made yourself
+packages/tui/bin/task-pane status    # a one-line summary for a tmux status bar
 ```
 
-It follows the newest agent session for the current folder. To have `task-pane` on your PATH: `ln -s ~/Code/task-pane/packages/tui/bin/task-pane ~/.local/bin/`.
+It shows the most recent agent session in the current folder. To put `task-pane` on your PATH, run `ln -s /path/to/task-pane/packages/tui/bin/task-pane ~/.local/bin/`.
 
 | Key | Action |
 |---|---|
 | ↑ ↓ (j k) | Move |
 | ⌥↑ ⌥↓ (⇧↑ ⇧↓, K J) | Reorder |
-| Tab / ⇧Tab (⌥→ ⌥←) | Nest / lift |
-| ← → | Fold / unfold |
+| Tab / ⇧Tab (⌥→ ⌥←) | Indent / outdent |
+| ← → | Collapse / expand |
 | space | Check off |
 | ⏎ | Edit |
 | a / A | Add a task / a subtask |
 | ⌫ | Delete |
-| n | Do this next (tells the agent at once) |
-| . | Jump to the task in progress |
+| n | Do this next (tells the agent right away) |
+| . | Go to the task in progress |
 | g / G | First / last |
 | h | Hide finished tasks |
 | c | Copy as Markdown |
 | s | Send queued edits now |
 | u | Undo |
 | C C | Clear the list |
-| ? | All keys |
+| ? | Show all keys |
 | q | Quit |
 
-The mouse works too: click to select, click a task's mark to check it off, drag to reorder, scroll to move.
+You can also use the mouse: click to select, click a checkbox to check it off, drag to reorder, and scroll.
 
-## Handing work between agents
+## Moving a list to another agent
 
-Lists move between agents in the same folder, whichever harness they run in. Nothing moves unless you ask, since agents often run side by side in one folder on unrelated work.
+A list can move between agents working in the same folder, whichever tool they run in. This only happens when you ask for it, because you might have several agents in one folder working on unrelated things.
 
-Every agent uses the same two words, `take [agent]` and `give [agent]`. Agent names are `claude`, `codex`, `opencode`, `pi` and `antigravity` (or `agy`). In every pane, `H` opens a picker: a list with open work is given away, an empty one takes a list over.
+Every agent supports the same two commands, `take [agent]` and `give [agent]`. Agent names are `claude`, `codex`, `opencode`, `pi` and `antigravity` (or `agy`). Pressing `H` in any pane opens a picker: from a list with open tasks you choose where to give it, and from an empty list you choose one to take over.
 
-| Where | Take a list | Give this list |
+| Where | Take a list | Give this list away |
 | --- | --- | --- |
 | Claude Code | `/taskpane take [agent]`, or `H` in the pane | `/taskpane give [agent]`, or `H` |
 | OpenCode | `/tasks take [agent]`, or `H` in the panel | `/tasks give [agent]`, or `H` |
 | pi | `/tasks take [agent]`, or `H` in the overlay | `/tasks give [agent]`, or `H` |
 | Codex | `!task-pane take [agent]` | `!task-pane give [agent]` |
-| Antigravity | `H` or "Give or take…" in the pane | the same |
+| Antigravity | `H`, or "Give or take…" in the pane | Same |
 | Any terminal | `task-pane take [agent]`, or `H` in `task-pane watch` | `task-pane give <agent>`, or `H` |
 
-With no agent named, the commands in Claude Code, OpenCode and pi open the picker. Codex sets `CODEX_THREAD_ID` for `!` commands, so `task-pane` knows which Codex session it was typed in. Anywhere else it uses the folder's newest session; `-H <agent>` or `-s <id>` picks another. `task-pane` is linked from `~/.local/bin`.
+In Claude Code, OpenCode and pi, leaving out the agent name opens the picker. In Codex, `task-pane` finds the right session through the `CODEX_THREAD_ID` variable that Codex sets for `!` commands. Everywhere else it uses the most recent session in the folder; pass `-H <agent>` or `-s <id>` to choose a different one.
 
-The receiving agent gets one note at its next step, or with your next message if it's idle (it is never woken). The note says which agent the work came from, gives a short "where it stands" summary from the tracker's model, and lists what's done and what's left, in order. The old list stays where it was, marked as handed on, so it is never taken twice. Tasks the receiving list already has are not added again. Only the list and the summary move; the conversation itself does not.
+The receiving agent gets a note before its next step. If it's idle, the note goes out with your next message; task-pane never starts a turn by itself. The note says which agent the work came from, summarizes the progress so far, and lists the finished and remaining tasks in order. The original list is marked as handed over so it can't be taken twice, and tasks the new list already has aren't duplicated. Only the list and the summary move, not the conversation.
 
-Optional: with `TASK_PANE_CARRY_HOURS=6`, a new session takes over the folder's latest unfinished list from the last 6 hours by itself.
+To have new sessions pick up unfinished work automatically, set `TASK_PANE_CARRY_HOURS`. With `TASK_PANE_CARRY_HOURS=6`, a new session takes over the folder's most recent unfinished list if it changed in the last 6 hours.
 
-## Layout
+## Repo layout
 
-- `packages/core`: the list model, edits, tracker prompt and merge, the session file. Harness-neutral (`index.ts`) plus Node helpers (`node.ts`).
+- `packages/core`: the list model, edits, the tracker prompt and merge logic, and the session files. `index.ts` works anywhere; `node.ts` adds Node-only helpers.
 - `packages/tui`: the terminal pane.
-- `adapters/*`: one per harness. The Claude Code mod carries a copy of `core/src/tasks.ts` (`pnpm sync:claude-code` refreshes it), because an installed mod can't import from outside its folder.
+- `adapters/*`: one adapter per agent. The Claude Code plugin keeps a copy of `core/src/tasks.ts`, because an installed plugin can't import files outside its own folder. Run `pnpm sync:claude-code` after changing the original.
 
-Requires Node ≥ 23.6 (TypeScript runs directly; no build step yet). `pnpm test` runs every package's tests.
-
-`../DECISIONS.md` lists the calls made without you.
+TypeScript runs directly on Node 23.6+, so there's no build step. `pnpm check` runs the linters, type checks and tests. The reasoning behind the main design choices is in [DECISIONS.md](../DECISIONS.md).

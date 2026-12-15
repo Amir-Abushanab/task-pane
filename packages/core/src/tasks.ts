@@ -770,7 +770,7 @@ export function handoffNote(fromHarness: string, summary: string | null, ts: rea
   const out = [
     `The user handed this work over to you from another coding agent (${harnessLabel(fromHarness)}) working in this folder. Carry on from where it stopped: the task list below is now yours, and the user can still edit it.`,
   ]
-  if (summary?.trim()) out.push('', 'Where it stands:', summary.trim())
+  if (summary?.trim()) out.push('', 'Progress so far:', summary.trim())
   if (done.length) {
     out.push('', 'Already done:')
     for (const r of done) out.push(`${'  '.repeat(r.depth)}- ${r.text}`)

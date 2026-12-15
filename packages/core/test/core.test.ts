@@ -205,7 +205,7 @@ test('a new session in the same folder carries over the last unfinished list, wi
     const { note, session } = takeNote(got)
     assert.ok(note)
     assert.match(note, /from another coding agent \(Claude Code\)/)
-    assert.match(note, /Where it stands:\n- Flag parsing/)
+    assert.match(note, /Progress so far:\n- Flag parsing/)
     assert.match(note, /Already done:\n  - Parse it/)
     assert.match(note, /Still to do, in this order:\n- Add the flag\n- Write tests/)
     assert.equal(session.handoff, null)
@@ -269,11 +269,11 @@ test('take and give: same words for every agent, aliases, pickers and plain answ
     assert.match(choiceLabel(c.options[0]!), /^Codex "Release prep" \(/)
     assert.equal((await takeList(me, 'opencode')).text, 'No unfinished OpenCode task list in this folder to take over.')
     const t = await takeList(me, 'codex', { ask: async () => ({ text: '- tagged nothing yet' }) })
-    assert.equal(t.text, "Took over Codex's list (1 task). The agent hears at its next step.")
+    assert.equal(t.text, "Took over Codex's list (1 task). The agent will see it at its next step.")
     assert.equal(t.session?.handoff?.summary, '- tagged nothing yet')
     assert.equal(handoffChoices(me, work).mode, 'give')
     const g = await giveList(me, 'codex')
-    assert.equal(g.text, 'Gave this list to Codex. It hears at its next step.')
+    assert.equal(g.text, 'Gave this list to Codex. It will see it at its next step.')
     assert.equal(
       (await giveList(me, 'opencode')).text,
       'No OpenCode session in this folder yet. Start it here first, then give the list (or take it from there).',
