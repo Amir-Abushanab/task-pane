@@ -1,0 +1,25 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "workspaces": {
+    ".": {},
+    "packages/core": {},
+    "packages/tui": {
+      "entry": ["bin/task-pane"]
+    },
+    "adapters/claude-code": {
+      "entry": ["hooks/register.tsx", "hooks/list.tsx", "tests/*.test.tsx"],
+      "project": ["hooks/**/*.{ts,tsx}", "tests/**/*.tsx"],
+      "ignore": ["hooks/tree.ts"]
+    },
+    "adapters/codex": {
+      "entry": ["src/hook-main.ts", "src/tracker.ts", "src/statusline.ts", "src/hook.ts"]
+    },
+    "adapters/antigravity": {
+      "entry": ["src/mcp.ts", "src/track.ts"]
+    },
+    "adapters/opencode": {},
+    "adapters/pi": {}
+  },
+  "ignoreBinaries": ["pbcopy", "rex"],
+  "ignoreDependencies": ["claude-code", "solid-js", "@opentui/solid"]
+}

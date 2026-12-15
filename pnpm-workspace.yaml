@@ -1,0 +1,6 @@
+packages:
+  - packages/*
+  - adapters/*
+allowBuilds:
+  # pi-coding-agent pulls it in; its postinstall only checks versions.
+  protobufjs: false

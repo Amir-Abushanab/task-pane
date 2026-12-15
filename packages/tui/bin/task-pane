@@ -1,0 +1,4 @@
+#!/bin/sh
+# Runs the TypeScript entry directly (Node >= 23.6 strips types).
+dir=$(cd "$(dirname "$(readlink -f "$0")")" && pwd)
+exec node --no-warnings=ExperimentalWarning "$dir/../src/cli.ts" "$@"

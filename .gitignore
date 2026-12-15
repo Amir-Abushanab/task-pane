@@ -1,0 +1,7 @@
+node_modules/
+dist/
+*.log
+.claude-plugin/types/
+.opencode/
+.agents/
+.DS_Store

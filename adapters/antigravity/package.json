@@ -1,0 +1,21 @@
+{
+  "name": "@task-pane/antigravity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "task-pane for Google Antigravity: a plugin with hooks that keep the list and deliver your edits, and an MCP App side pane.",
+  "bin": {
+    "task-pane-agy": "./src/cli.ts"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "build-plugin": "node src/cli.ts build-plugin"
+  },
+  "dependencies": {
+    "@task-pane/core": "workspace:*"
+  }
+}

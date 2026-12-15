@@ -1,0 +1,22 @@
+{
+  "name": "@task-pane/tui",
+  "version": "0.1.0",
+  "private": true,
+  "description": "task-pane in a terminal: a tmux or Rex side pane that shows and edits any harness's task list.",
+  "bin": {
+    "task-pane": "./bin/task-pane"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/cli.ts",
+    "./keys": "./src/keys.ts",
+    "./view": "./src/view.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@task-pane/core": "workspace:*"
+  }
+}

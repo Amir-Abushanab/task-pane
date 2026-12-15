@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "ignorePatterns": ["**/.claude-plugin/types/**", ".agents/**"],
+  "rules": {
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
+    // A terminal UI reads and strips escape sequences on purpose.
+    "no-control-regex": "off",
+    "import/no-cycle": "error",
+    "typescript/consistent-type-imports": "error",
+    // Too noisy for this code: short names reused in closures, small helpers kept beside their use,
+    // sorting arrays the function just built, and `__dirname`-style names from the hosts' APIs.
+    "no-shadow": "off",
+    "unicorn/consistent-function-scoping": "off",
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-reverse": "off",
+    "no-underscore-dangle": "off",
+    // Misfires on Claude Code's \`$.prompt.fill()\`, which is not Array#fill.
+    "unicorn/no-array-fill-with-reference-type": "off"
+  }
+}

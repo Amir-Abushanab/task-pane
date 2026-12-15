@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Task pane</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: var(--color-background-primary, light-dark(#ffffff, #1e1f22));
+        --fg: var(--color-text-primary, light-dark(#1d1d1f, #e8e8ea));
+        --muted: var(--color-text-secondary, light-dark(#6b6b73, #9a9aa3));
+        --line: var(--color-border-primary, light-dark(#e4e4e8, #34353a));
+        --hover: light-dark(#f2f2f5, #2a2b30);
+        --accent: light-dark(#1a73e8, #8ab4f8);
+        --active: light-dark(#b06000, #fdd663);
+        --danger: light-dark(#c5221f, #f28b82);
+        accent-color: var(--accent);
+        font: 13px/1.4 var(--font-sans, system-ui, -apple-system, 'Segoe UI', sans-serif);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        background: var(--bg);
+        padding: 10px 12px 8px;
+        border-bottom: 1px solid var(--line);
+      }
+      .top {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      .count {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+      .now {
+        color: var(--muted);
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+        min-width: 0;
+      }
+      progress {
+        width: 100%;
+        height: 4px;
+        margin-top: 8px;
+        display: block;
+      }
+      select {
+        max-width: 100%;
+        margin-top: 6px;
+        font: inherit;
+        color: inherit;
+        background: transparent;
+        border: 1px solid var(--line);
+        border-radius: 4px;
+        padding: 2px 4px;
+      }
+      .status {
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--muted);
+      }
+      .status .err {
+        color: var(--danger);
+      }
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+        position: relative;
+      }
+      li.row {
+        position: relative;
+        display: grid;
+        grid-template-columns: auto auto auto minmax(0, 1fr);
+        align-items: center;
+        gap: 4px;
+        padding: 2px 8px 2px calc(8px + var(--depth, 0) * 18px);
+        min-height: 28px;
+      }
+      li.row:hover,
+      li.row:focus-within {
+        background: var(--hover);
+      }
+      li.row.dragging {
+        opacity: 0.45;
+      }
+      li.row.drop-child {
+        outline: 2px solid var(--accent);
+        outline-offset: -2px;
+        border-radius: 4px;
+      }
+      .handle {
+        cursor: grab;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        color: var(--muted);
+        opacity: 0.4;
+        border: 0;
+        background: none;
+        padding: 0 2px;
+        font: inherit;
+      }
+      li.row:hover .handle,
+      .handle:focus-visible {
+        opacity: 1;
+      }
+      html.grabbing,
+      html.grabbing * {
+        cursor: grabbing !important;
+      }
+      .fold {
+        width: 16px;
+        border: 0;
+        background: none;
+        color: var(--muted);
+        padding: 0;
+        font: inherit;
+        cursor: pointer;
+      }
+      .fold:disabled {
+        visibility: hidden;
+      }
+      .text {
+        overflow-wrap: anywhere;
+        cursor: text;
+        padding: 2px 0;
+      }
+      .done .text {
+        color: var(--muted);
+        text-decoration: line-through;
+      }
+      .active .text {
+        color: var(--active);
+        font-weight: 600;
+      }
+      .new .text {
+        font-weight: 700;
+      }
+      .kids {
+        color: var(--muted);
+        font-size: 11px;
+        margin-left: 4px;
+      }
+      /* Row actions float over the row's end on hover or focus, so they take no width from the text. */
+      .acts {
+        position: absolute;
+        right: 4px;
+        top: 50%;
+        translate: 0 -50%;
+        display: flex;
+        gap: 1px;
+        background: var(--hover);
+        border-radius: 6px;
+        padding: 1px;
+        opacity: 0;
+        pointer-events: none;
+      }
+      li.row:hover .acts,
+      li.row:focus-within .acts {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      .acts button,
+      footer button {
+        border: 0;
+        background: none;
+        color: var(--muted);
+        font: inherit;
+        padding: 2px 4px;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      .acts button:is(:hover, :focus-visible),
+      footer button:is(:hover, :focus-visible) {
+        color: var(--fg);
+        background: var(--line);
+      }
+      .acts .del:hover {
+        color: var(--danger);
+      }
+      input.edit,
+      input.add {
+        width: 100%;
+        font: inherit;
+        color: inherit;
+        background: var(--bg);
+        border: 1px solid var(--accent);
+        border-radius: 4px;
+        padding: 2px 6px;
+      }
+      input.add {
+        border-color: var(--line);
+        margin: 6px 0 0;
+      }
+      .empty {
+        color: var(--muted);
+        padding: 16px 12px;
+      }
+      footer {
+        position: sticky;
+        bottom: 0;
+        background: var(--bg);
+        border-top: 1px solid var(--line);
+        padding: 6px 12px 10px;
+      }
+      .queued {
+        font-size: 11px;
+        color: var(--muted);
+        margin-bottom: 4px;
+      }
+      .queued b {
+        color: var(--fg);
+      }
+      .bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+      }
+      ul[data-drop]::after {
+        content: '';
+        position: fixed;
+        pointer-events: none;
+        left: var(--drop-x);
+        top: var(--drop-y);
+        width: var(--drop-w);
+        height: 2px;
+        background: var(--accent);
+      }
+      .sr {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      @media (forced-colors: active) {
+        ul[data-drop]::after {
+          background: Highlight;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="top"><span class="count" id="count">–</span><span class="now" id="now"></span></div>
+      <progress id="progress" max="1" value="0"></progress>
+      <select id="sessions" aria-label="Conversation" hidden></select>
+      <div class="status" id="status"></div>
+    </header>
+    <ul id="list" aria-label="Tasks"></ul>
+    <div class="empty" id="empty" hidden>No tasks yet. They appear as the agent works, or add your own below.</div>
+    <footer>
+      <div class="queued" id="queued" hidden></div>
+      <div class="bar">
+        <button id="send" title="Deliver your edits at the agent's next step">Send now</button>
+        <button id="undo">Undo</button>
+        <button id="hide">Hide done</button>
+        <button id="copy">Copy</button>
+        <button id="clear">Clear</button>
+        <button id="handoff" title="Give this list to another agent in this folder, or take one over (H)">
+          Give or take…
+        </button>
+      </div>
+      <div class="bar" id="choices" hidden></div>
+      <input
+        class="add"
+        id="add"
+        placeholder="Add a task…  (Enter; Shift+Enter adds under the selected task)"
+        aria-label="Add a task"
+      />
+    </footer>
+    <div class="sr" aria-live="polite" id="live"></div>
+    <script>
+      ;(() => {
+        // MCP Apps (SEP-1865): JSON-RPC 2.0 over postMessage with the host.
+        const host = window.parent !== window ? window.parent : null
+        let nextId = 1
+        const waiting = new Map()
+        const rpc = (method, params) =>
+          new Promise((resolve, reject) => {
+            if (!host) return reject(new Error('Not inside an MCP Apps host'))
+            const id = nextId++
+            waiting.set(id, { resolve, reject })
+            host.postMessage({ jsonrpc: '2.0', id, method, params }, '*')
+          })
+        const notify = (method, params) => host && host.postMessage({ jsonrpc: '2.0', method, params }, '*')
+
+        // One tool call at a time: the host allows only a few per view, and edits must apply in order.
+        let chain = Promise.resolve()
+        let inFlight = 0
+        const call = (name, args) => {
+          inFlight++
+          const p = chain.then(() => rpc('tools/call', { name, arguments: args }))
+          chain = p.catch(() => {}).finally(() => inFlight--)
+          return p
+        }
+
+        const $ = id => document.getElementById(id)
+        let state = null
+        let chosen = null // null: follow the newest conversation
+        let selected = null
+        let editing = null
+        let lastLook = 0
+
+        function applyHost(ctx) {
+          if (!ctx) return
+          if (ctx.theme === 'light' || ctx.theme === 'dark') document.documentElement.style.colorScheme = ctx.theme
+          const vars = ctx.styles && ctx.styles.variables
+          if (vars) for (const [k, v] of Object.entries(vars)) if (v) document.documentElement.style.setProperty(k, v)
+        }
+
+        function say(t) {
+          const l = $('live')
+          l.textContent = ''
+          setTimeout(() => (l.textContent = t), 50)
+        }
+
+        const ago = t => {
+          const s = Math.round((Date.now() - t) / 1000)
+          return s < 60 ? `${s}s ago` : s < 3600 ? `${Math.round(s / 60)}m ago` : `${Math.round(s / 3600)}h ago`
+        }
+
+        function take(result) {
+          const sc = result && result.structuredContent
+          if (!sc || !Array.isArray(sc.rows)) return
+          state = sc
+          if (typeof sc.markdown === 'string') copyText(sc.markdown)
+          if (!editing) render()
+        }
+
+        async function refresh() {
+          if (inFlight || editing || drag) return
+          const look = document.visibilityState === 'visible' && Date.now() - lastLook > 5000
+          if (look) lastLook = Date.now()
+          try {
+            take(await call('task_pane_state', { ...(chosen ? { session: chosen } : {}), look }))
+          } catch (e) {
+            status(String(e.message || e), true)
+          }
+        }
+
+        async function op(o) {
+          if (!state || !state.session) return
+          try {
+            take(await call('task_pane_edit', { session: state.session, op: o }))
+          } catch (e) {
+            status(String(e.message || e), true)
+          }
+        }
+
+        function status(t, isErr) {
+          const el = $('status')
+          el.textContent = ''
+          const span = document.createElement('span')
+          if (isErr) span.className = 'err'
+          span.textContent = t
+          el.append(span)
+        }
+
+        function render() {
+          const s = state
+          const sm = s.summary
+          $('count').textContent = `${sm.done}/${sm.total}`
+          $('now').textContent = sm.current ? sm.current : s.session ? '' : 'No Antigravity conversation yet'
+          $('progress').max = Math.max(1, sm.total)
+          $('progress').value = sm.done
+          const sel = $('sessions')
+          sel.hidden = s.sessions.length < 2
+          sel.replaceChildren(
+            ...s.sessions.map(x => {
+              const o = document.createElement('option')
+              o.value = x.session
+              o.textContent = `${x.title || x.session.slice(0, 8)} · ${ago(x.updatedAt)}`
+              o.selected = x.session === s.session
+              return o
+            }),
+          )
+          const t = s.tracker
+          if (t.runningSince) status('Updating the list…')
+          else if (t.lastError) status(`Tracker: ${t.lastError}`, true)
+          else
+            status(
+              t.lastAt
+                ? `Updated ${ago(t.lastAt)}${s.isWorking ? ' · agent working' : ''}`
+                : s.isWorking
+                  ? 'Agent working'
+                  : '',
+            )
+          $('queued').hidden = !s.pending
+          $('queued').innerHTML = s.pending
+            ? `<b>${s.pending}</b> edit${s.pending > 1 ? 's' : ''} queued for the agent's next step`
+            : ''
+          $('send').disabled = !s.pending
+          $('undo').disabled = !s.canUndo
+          $('hide').textContent = s.hideDone ? 'Show done' : 'Hide done'
+          $('empty').hidden = s.rows.length > 0
+          const list = $('list')
+          list.replaceChildren(...s.rows.map(rowEl))
+        }
+
+        function btn(label, title, fn, cls) {
+          const b = document.createElement('button')
+          b.textContent = label
+          b.title = title
+          b.setAttribute('aria-label', title)
+          if (cls) b.className = cls
+          b.addEventListener('click', e => {
+            e.stopPropagation()
+            fn()
+          })
+          return b
+        }
+
+        function rowEl(r) {
+          const li = document.createElement('li')
+          li.className = `row ${r.status}${r.isNew ? ' new' : ''}${r.by === 'user' ? ' user' : ''}`
+          li.dataset.id = r.id
+          li.dataset.depth = r.depth
+          li.style.setProperty('--depth', r.depth)
+          if (r.id === selected) li.setAttribute('aria-current', 'true')
+          const handle = document.createElement('button')
+          handle.className = 'handle'
+          handle.textContent = '⋮⋮'
+          handle.setAttribute('aria-label', `Move "${r.text}" (Alt+arrows)`)
+          handle.addEventListener('pointerdown', e => startDrag(e, li, r))
+          handle.addEventListener('keydown', e => {
+            const m = { ArrowUp: 'up', ArrowDown: 'down', ArrowRight: 'indent', ArrowLeft: 'outdent' }[e.key]
+            if (m && e.altKey) {
+              e.preventDefault()
+              op({ op: m, id: r.id }).then(() => focusHandle(r.id))
+            }
+          })
+          const fold = document.createElement('button')
+          fold.className = 'fold'
+          fold.disabled = !r.kids
+          fold.textContent = r.kids ? (r.isCollapsed ? '▸' : '▾') : ''
+          fold.setAttribute('aria-label', r.isCollapsed ? 'Expand' : 'Collapse')
+          fold.addEventListener('click', () => op({ op: 'collapse', id: r.id, value: !r.isCollapsed }))
+          const box = document.createElement('input')
+          box.type = 'checkbox'
+          box.checked = r.status === 'done'
+          box.setAttribute('aria-label', `Done: ${r.text}`)
+          box.addEventListener('change', () => op({ op: 'toggle', id: r.id }))
+          const text = document.createElement('span')
+          text.className = 'text'
+          text.textContent = r.text
+          text.title = 'Double-click to edit'
+          if (r.kids) {
+            const k = document.createElement('span')
+            k.className = 'kids'
+            k.textContent = `${r.kidsDone}/${r.kids}`
+            text.append(k)
+          }
+          text.addEventListener('click', () => {
+            selected = r.id
+          })
+          text.addEventListener('dblclick', () => startEdit(li, r))
+          const acts = document.createElement('span')
+          acts.className = 'acts'
+          acts.append(
+            btn('↑', 'Move up', () => op({ op: 'up', id: r.id })),
+            btn('↓', 'Move down', () => op({ op: 'down', id: r.id })),
+            btn('→', 'Make subtask', () => op({ op: 'indent', id: r.id })),
+            btn('←', 'Move out', () => op({ op: 'outdent', id: r.id })),
+            btn('✎', 'Edit', () => startEdit(li, r)),
+            ...(r.status !== 'done' ? [btn('⏵', 'Do this next', () => op({ op: 'next', id: r.id }))] : []),
+            btn('✕', 'Delete', () => op({ op: 'delete', id: r.id }), 'del'),
+          )
+          li.append(handle, fold, box, text, acts)
+          return li
+        }
+
+        function focusHandle(id) {
+          const h = document.querySelector(`li[data-id="${CSS.escape(id)}"] .handle`)
+          if (h) h.focus({ preventScroll: true })
+        }
+
+        function startEdit(li, r) {
+          editing = r.id
+          const input = document.createElement('input')
+          input.className = 'edit'
+          input.value = r.text
+          input.maxLength = 120
+          const text = li.querySelector('.text')
+          text.replaceWith(input)
+          input.focus()
+          input.select()
+          let isDone = false
+          const end = save => {
+            if (isDone) return
+            isDone = true
+            editing = null
+            const v = input.value.trim()
+            if (save && v && v !== r.text) op({ op: 'edit', id: r.id, text: v })
+            else render()
+          }
+          input.addEventListener('keydown', e => {
+            if (e.key === 'Enter') end(true)
+            else if (e.key === 'Escape') end(false)
+          })
+          input.addEventListener('blur', () => end(true))
+        }
+
+        // Pointer drag on the handle: a line marks "before/after"; far enough right of a row's text means "inside it".
+        let drag = null
+        function startDrag(e, li, r) {
+          if (e.button !== 0) return
+          e.preventDefault()
+          e.currentTarget.setPointerCapture(e.pointerId)
+          drag = { id: r.id, li, pointerId: e.pointerId, target: null, pos: null }
+          li.classList.add('dragging')
+          document.documentElement.classList.add('grabbing')
+        }
+        function dropSpot(x, y) {
+          const rows = [...document.querySelectorAll('#list li.row')].filter(el => el !== drag.li)
+          if (!rows.length) return null
+          let target = rows[rows.length - 1]
+          let pos = 'after'
+          for (const el of rows) {
+            const b = el.getBoundingClientRect()
+            if (y < b.top + b.height / 2) {
+              target = el
+              pos = 'before'
+              break
+            }
+          }
+          // Over a row's lower half and indented past it: nest inside the row above.
+          const prev = pos === 'before' ? rows[rows.indexOf(target) - 1] : target
+          if (prev) {
+            const pb = prev.getBoundingClientRect()
+            const indent = pb.left + 8 + (Number(prev.dataset.depth) + 2) * 18
+            if (x > indent + 40 && y > pb.top && y < pb.bottom + pb.height / 2) return { el: prev, pos: 'child' }
+          }
+          return { el: target, pos }
+        }
+        document.addEventListener('pointermove', e => {
+          if (!drag || e.pointerId !== drag.pointerId) return
+          const spot = dropSpot(e.clientX, e.clientY)
+          const list = $('list')
+          document.querySelectorAll('.drop-child').forEach(el => el.classList.remove('drop-child'))
+          list.removeAttribute('data-drop')
+          drag.spot = spot
+          if (!spot) return
+          if (spot.pos === 'child') {
+            spot.el.classList.add('drop-child')
+            return
+          }
+          const b = spot.el.getBoundingClientRect()
+          list.dataset.drop = ''
+          list.style.setProperty('--drop-x', `${b.left + 8}px`)
+          list.style.setProperty('--drop-w', `${b.width - 16}px`)
+          list.style.setProperty('--drop-y', `${(spot.pos === 'before' ? b.top : b.bottom) - 1}px`)
+        })
+        function endDrag(isDrop) {
+          if (!drag) return
+          const d = drag
+          drag = null
+          d.li.classList.remove('dragging')
+          document.documentElement.classList.remove('grabbing')
+          document.querySelectorAll('.drop-child').forEach(el => el.classList.remove('drop-child'))
+          $('list').removeAttribute('data-drop')
+          if (isDrop && d.spot && d.spot.el.dataset.id !== d.id) {
+            op({ op: 'drop', id: d.id, target: d.spot.el.dataset.id, pos: d.spot.pos })
+            say('Moved')
+          }
+        }
+        document.addEventListener('pointerup', e => drag && e.pointerId === drag.pointerId && endDrag(true))
+        document.addEventListener('pointercancel', () => endDrag(false))
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape' && drag) {
+            endDrag(false)
+            say('Move cancelled')
+          }
+        })
+
+        $('sessions').addEventListener('change', e => {
+          chosen = e.target.value
+          refresh()
+        })
+        $('send').addEventListener('click', () =>
+          op({ op: 'send' }).then(() => say('Your edits go to the agent at its next step')),
+        )
+        $('undo').addEventListener('click', () => op({ op: 'undo' }))
+        $('hide').addEventListener('click', () => op({ op: 'hideDone' }))
+        $('copy').addEventListener('click', () => op({ op: 'copy' }))
+        $('clear').addEventListener('click', () => {
+          if (confirm('Clear the whole task list?')) op({ op: 'clear' })
+        })
+        // H (or the button): give this list to another agent here, or, on an empty
+        // list, take one over. The same as H in every other task pane.
+        async function openChoices() {
+          const box = $('choices')
+          if (!box.hidden) {
+            box.hidden = true
+            return
+          }
+          const r = await call('task_pane_choices', { session: chosen || undefined })
+          const c = r && r.structuredContent
+          if (!c || !c.options.length) {
+            say(
+              c && c.mode === 'give'
+                ? 'No other agent in this folder yet: start one here first'
+                : 'No unfinished list in this folder to take over',
+            )
+            return
+          }
+          box.replaceChildren(
+            Object.assign(document.createElement('span'), {
+              textContent: c.mode === 'take' ? 'Take over:' : 'Give to:',
+            }),
+          )
+          c.options.forEach((o, i) => {
+            const b = document.createElement('button')
+            b.textContent = `${i + 1} ${o.label}`
+            b.addEventListener('click', () => move(c.mode, o.token))
+            box.append(b)
+          })
+          box.hidden = false
+          box.querySelector('button').focus()
+        }
+        async function move(verb, target) {
+          $('choices').hidden = true
+          say(verb === 'take' ? 'Taking that list over…' : 'Giving the list away…')
+          try {
+            const r = await call('task_pane_move', { session: chosen || undefined, verb, target })
+            const msg = r && r.structuredContent && r.structuredContent.message
+            take(r)
+            status(msg || 'Done')
+            say(msg || 'Done')
+            refresh()
+          } catch (e) {
+            status(`That failed: ${e.message || e}`, true)
+          }
+        }
+        $('handoff').addEventListener('click', openChoices)
+        document.addEventListener('keydown', e => {
+          const t = e.target
+          if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return
+          if (e.key === 'H' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            e.preventDefault()
+            openChoices()
+          } else if (!$('choices').hidden && /^[1-9]$/.test(e.key)) {
+            const b = $('choices').querySelectorAll('button')[Number(e.key) - 1]
+            if (b) b.click()
+          } else if (e.key === 'Escape' && !$('choices').hidden) $('choices').hidden = true
+        })
+        $('add').addEventListener('keydown', e => {
+          if (e.key !== 'Enter') return
+          const text = e.target.value.trim()
+          if (!text) return
+          e.target.value = ''
+          const under = e.shiftKey && selected
+          op({ op: 'add', text, after: under ? selected : null, asChild: Boolean(under) })
+        })
+
+        async function copyText(t) {
+          try {
+            await navigator.clipboard.writeText(t)
+            say('Copied the list')
+          } catch {
+            prompt('Copy the list:', t)
+          }
+        }
+
+        // Host → view messages.
+        window.addEventListener('message', e => {
+          if (e.source !== host) return
+          const m = e.data
+          if (!m || m.jsonrpc !== '2.0') return
+          if (m.id !== undefined && waiting.has(m.id) && !m.method) {
+            const w = waiting.get(m.id)
+            waiting.delete(m.id)
+            if (m.error) w.reject(new Error(m.error.message))
+            else w.resolve(m.result)
+            return
+          }
+          if (m.method === 'ui/notifications/tool-result') take(m.params)
+          else if (
+            m.method === 'ui/notifications/tool-input' &&
+            m.params &&
+            m.params.arguments &&
+            m.params.arguments.session
+          )
+            chosen = m.params.arguments.session
+          else if (m.method === 'ui/notifications/host-context-changed') applyHost(m.params)
+          else if (m.method === 'ui/resource-teardown' && m.id !== undefined)
+            host.postMessage({ jsonrpc: '2.0', id: m.id, result: {} }, '*')
+          else if (m.id !== undefined && m.method)
+            host.postMessage({ jsonrpc: '2.0', id: m.id, error: { code: -32601, message: 'Method not found' } }, '*')
+        })
+
+        async function start() {
+          if (!host) {
+            status('Open this inside Antigravity (Overview > Plugins > Task pane).', true)
+            return
+          }
+          try {
+            const r = await rpc('ui/initialize', {
+              protocolVersion: '2026-01-26',
+              capabilities: {},
+              appCapabilities: {},
+              clientInfo: { name: 'task-pane', version: '0.1.0' },
+              appInfo: { name: 'task-pane', version: '0.1.0' },
+            })
+            applyHost(r && r.hostContext)
+          } catch (e) {
+            status(`Host: ${e.message || e}`, true)
+          }
+          notify('ui/notifications/initialized', {})
+          notify('ui/notifications/size-changed', {
+            width: document.documentElement.scrollWidth,
+            height: Math.max(320, document.documentElement.scrollHeight),
+          })
+          refresh()
+          // No close notification and no push: poll the session file through our server.
+          setInterval(refresh, 1500)
+        }
+        start()
+      })()
+    </script>
+  </body>
+</html>

@@ -1,0 +1,18 @@
+{
+  "name": "@task-pane/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The task list shared by every task-pane adapter: list model, edits, tracker prompts and merge, the session file.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./node": "./src/node.ts"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}

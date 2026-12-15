@@ -1,0 +1,22 @@
+{
+  "name": "@task-pane/opencode",
+  "version": "0.1.0",
+  "private": true,
+  "description": "task-pane for OpenCode v2: the agent's task list in the sidebar and a session panel, inferred by a cheap side model, editable by you.",
+  "keywords": [
+    "opencode",
+    "opencode-plugin"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/server.ts",
+    "./tui": "./src/tui.tsx"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@task-pane/core": "workspace:*"
+  }
+}

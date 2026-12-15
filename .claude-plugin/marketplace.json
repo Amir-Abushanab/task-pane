@@ -1,0 +1,5 @@
+{
+  "name": "task-pane",
+  "owner": { "name": "Amir Abushanab" },
+  "plugins": [{ "name": "task-pane", "source": "./adapters/claude-code" }]
+}

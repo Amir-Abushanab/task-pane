@@ -1,0 +1,18 @@
+{
+  "name": "@task-pane/codex",
+  "version": "0.1.0",
+  "private": true,
+  "description": "task-pane for the Codex CLI: a plugin whose hooks feed the side tracker and deliver the person's edits, plus a status-line provider.",
+  "bin": {
+    "task-pane-codex": "./src/cli.ts"
+  },
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "install-plugin": "node src/cli.ts install"
+  },
+  "dependencies": {
+    "@task-pane/core": "workspace:*"
+  }
+}

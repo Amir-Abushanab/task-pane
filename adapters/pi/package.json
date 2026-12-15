@@ -1,0 +1,32 @@
+{
+  "name": "@task-pane/pi",
+  "version": "0.1.0",
+  "private": true,
+  "description": "task-pane for pi: a side list of the agent's tasks, inferred by a cheap side model, editable by you.",
+  "keywords": [
+    "pi-package"
+  ],
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.ts",
+    "typecheck": "tsc -p .",
+    "live": "scripts/live.sh"
+  },
+  "dependencies": {
+    "@task-pane/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@earendil-works/pi-ai": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-tui": "1.10.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "pi": {
+    "extensions": [
+      "./src/index.ts"
+    ]
+  }
+}
