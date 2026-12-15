@@ -182,6 +182,9 @@ export function commandAsk(command: string, opt: { timeoutMs?: number; model?: s
         if (code === 0) resolve({ text: out, model: opt.model })
         else reject(new Error(`${command.split(/\s+/)[0]} exited ${code}: ${err.trim().slice(-300)}`))
       })
+      // A command that exits without reading the prompt closes the pipe (EPIPE, seen on Linux).
+      // Its exit code still decides the answer, so the write error is not a failure of its own.
+      p.stdin.on('error', () => {})
       p.stdin.end(prompt)
     })
 }

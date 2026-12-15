@@ -33,4 +33,4 @@ jobs:
       - name: Type-check
         run: pnpm -r --filter '!@task-pane/claude-code' typecheck
       - name: Test
-        run: pnpm -r --filter '!@task-pane/claude-code' test
+        run: pnpm -r --no-bail --filter '!@task-pane/claude-code' test
