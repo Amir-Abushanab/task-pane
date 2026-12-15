@@ -14,6 +14,8 @@
 
 ---
 
+Built-in to-do tools like Claude Code's TodoWrite and Codex's `update_plan` cost the agent tool calls and context, go stale when it forgets to update them, and you can only watch them. task-pane keeps the list outside the agent and lets you change it, so you can steer the work by editing the plan instead of typing corrections.
+
 A small, cheap model reads the conversation and keeps the task list up to date. The agent makes no extra tool calls for it, and nothing is added to its context. You can reorder, nest, check off, edit, add and delete tasks, and the agent gets a short summary of your changes before its next step.
 
 ## Install
