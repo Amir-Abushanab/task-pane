@@ -6,7 +6,7 @@
   "scripts": {
     "test": "pnpm -r --if-present test",
     "typecheck": "pnpm -r --if-present typecheck",
-    "lint": "oxlint --deny-warnings && oxfmt --check && depcruise packages adapters && knip && sherif && ./scripts/sync-claude-code.sh --check && node scripts/version.mjs check && publint --strict packages/task-pane",
+    "lint": "oxlint --deny-warnings && oxfmt --check && depcruise packages adapters && knip && ./scripts/sync-claude-code.sh --check && node scripts/version.mjs check && pnpm lint:package",
     "lint:code": "oxlint --deny-warnings",
     "lint:deps": "depcruise packages adapters",
     "lint:unused": "knip",
@@ -14,7 +14,7 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "sync:claude-code": "./scripts/sync-claude-code.sh",
     "version:bump": "node scripts/version.mjs",
-    "lint:package": "sherif && publint --strict packages/task-pane"
+    "lint:package": "sherif && node packages/task-pane/build.mjs && publint --strict packages/task-pane"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
