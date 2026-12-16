@@ -14,11 +14,12 @@
     "check": "pnpm lint && pnpm typecheck && pnpm test",
     "sync:claude-code": "./scripts/sync-claude-code.sh",
     "version:bump": "node scripts/version.mjs",
-    "lint:package": "sherif && node packages/task-pane/build.mjs && publint --strict packages/task-pane"
+    "lint:package": "sherif && node packages/task-pane/build.mjs && publint --strict packages/task-pane && installed-check --engine-check --no-version-check packages/task-pane"
   },
   "devDependencies": {
     "@types/node": "^24.10.1",
     "dependency-cruiser": "^18.9.1",
+    "installed-check": "^11.0.0",
     "knip": "^6.56.0",
     "oxfmt": "^0.83.0",
     "oxlint": "^1.98.0",
