@@ -1,6 +1,6 @@
 {
   "name": "@task-pane/tui",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "task-pane in a terminal: a tmux or Rex side pane that shows and edits any harness's task list.",
   "license": "MIT",

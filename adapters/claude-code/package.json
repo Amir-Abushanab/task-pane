@@ -1,6 +1,6 @@
 {
   "name": "@task-pane/claude-code",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "task-pane as a Claude Code mod: the native pane, plus the shared session file.",
   "license": "MIT",

@@ -1,6 +1,6 @@
 {
   "name": "@task-pane/pi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "task-pane for pi: a side list of the agent's tasks, inferred by a cheap side model, editable by you.",
   "keywords": [

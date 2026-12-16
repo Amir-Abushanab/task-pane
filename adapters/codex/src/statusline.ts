@@ -72,7 +72,7 @@ export function respond(method: string, params: Record<string, unknown>): unknow
       return {
         protocolVersion: typeof params.protocolVersion === 'string' ? params.protocolVersion : '2025-06-18',
         capabilities: { tools: {}, resources: {} },
-        serverInfo: { name: 'task-pane', version: '0.1.0' },
+        serverInfo: { name: 'task-pane', version: '0.1.1' },
       }
     case 'ping':
       return {}

@@ -22,7 +22,7 @@ import { HARNESS } from './hook.ts'
 
 export const VIEW_URI = 'ui://task-pane/pane.html'
 export const VIEW_MIME = 'text/html;profile=mcp-app'
-const VERSION = '0.1.0'
+const VERSION = '0.1.1'
 
 type Json = Record<string, unknown>
 type Rpc = { jsonrpc: '2.0'; id?: number | string | null; method?: string; params?: Json }

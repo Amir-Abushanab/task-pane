@@ -1,6 +1,6 @@
 {
   "name": "@task-pane/opencode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "task-pane for OpenCode v2: the agent's task list in the sidebar and a session panel, inferred by a cheap side model, editable by you.",
   "keywords": [

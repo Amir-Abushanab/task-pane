@@ -50,7 +50,7 @@ export function pluginFiles(o: {
       {
         name: PLUGIN_NAME,
         displayName: 'Task pane',
-        version: '0.1.0',
+        version: '0.1.1',
         description:
           "Your agent's task list in a side pane, inferred by a cheap side model. Reorder, nest, check off or edit tasks; the agent gets your edits as one note.",
         logo: 'assets/logo.svg',
