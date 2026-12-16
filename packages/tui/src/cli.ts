@@ -1,3 +1,4 @@
+#!/usr/bin/env node
 // task-pane: the shared terminal pane. `watch` shows and edits a session's list;
 // `open` puts it in a tmux or Rex split; `list` and `status` print for scripts.
 import { spawnSync } from 'node:child_process'
@@ -17,6 +18,7 @@ import {
   type Session,
 } from '@task-pane/core'
 import {
+  agentName,
   choiceLabel,
   defaultAsk,
   giveList,
@@ -544,6 +546,51 @@ async function giveCmd(a: Args) {
   console.log(r.isDone ? `${harnessLabel(from.harness)}: ${r.text}` : r.text)
 }
 
+/**
+ * `task-pane install AGENT`: sets task-pane up in that agent, pointing at this copy of
+ * task-pane (the npm package, or a clone of the repo; both have the same layout).
+ */
+function install(typed?: string) {
+  const self = cliPath()
+  const root = path.resolve(path.dirname(self), '..', '..', '..')
+  const ext = path.extname(self)
+  const isClone = fs.existsSync(path.join(root, 'pnpm-workspace.yaml'))
+  const run = (cmd: string, args: string[]) => spawnSync(cmd, args, { stdio: 'inherit' }).status ?? 1
+  const script = (rel: string, args: string[]) =>
+    run(process.execPath, ['--no-warnings', path.join(root, `${rel}${ext}`), ...args])
+  switch (agentName(typed)) {
+    case 'codex':
+      process.exit(script('adapters/codex/src/cli', ['install', '--apply']))
+      break
+    case 'antigravity': {
+      const out = path.join(home(), 'antigravity', 'plugin', 'task-pane')
+      if (script('adapters/antigravity/src/cli', ['build-plugin', '--out', out])) process.exit(1)
+      const status = run('agy', ['plugin', 'install', out])
+      if (status) console.log(`Install it yourself with: agy plugin install ${out}`)
+      process.exit(status)
+      break
+    }
+    case 'pi':
+      console.log(
+        isClone
+          ? `Run pi with it once: pi -e ${path.join(root, 'adapters', 'pi')}\nOr add that folder to "extensions" in ~/.pi/agent/settings.json.`
+          : 'Run: pi install npm:task-pane',
+      )
+      break
+    case 'opencode':
+      console.log(
+        `Add this to "plugins" in ~/.config/opencode/opencode.jsonc (or a project's .opencode/opencode.jsonc):\n  ${JSON.stringify(isClone ? path.join(root, 'adapters', 'opencode') : 'task-pane')}`,
+      )
+      break
+    case 'claude-code':
+      console.log('In Claude Code, run: /plugin install task-pane --marketplace Amir-Abushanab/task-pane')
+      break
+    default:
+      console.log('usage: task-pane install claude | codex | opencode | pi | antigravity')
+      process.exitCode = typed ? 2 : 0
+  }
+}
+
 const HELP = `task-pane: the agent's task list in a terminal pane.
 
   task-pane [watch]   Show and edit the list for this folder's newest agent session
@@ -552,6 +599,7 @@ const HELP = `task-pane: the agent's task list in a terminal pane.
   task-pane list      Every stored session
   task-pane take [AGENT]  The newest session here takes over an unfinished list (AGENT's, if named)
   task-pane give AGENT    This folder's newest unfinished list goes to AGENT's session here
+  task-pane install AGENT Set task-pane up in AGENT
 
 Options:
   -H, --harness NAME  Only this agent: claude-code, codex, opencode, pi, antigravity
@@ -577,6 +625,7 @@ function main() {
   if (a.cmd === 'open') return open(a)
   if (a.cmd === 'status') return status(a)
   if (a.cmd === 'list') return list(a)
+  if (a.cmd === 'install') return install(a.agent)
   if (a.cmd === 'take') return void takeCmd(a)
   if (a.cmd === 'give' || a.cmd === 'handoff') return void giveCmd(a)
   console.log(HELP)

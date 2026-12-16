@@ -6,6 +6,8 @@ Built and tested against OpenCode 2.5.1 (plugin API v2). V1 plugin hosts are not
 
 ## Install
 
+From npm: add `"task-pane"` to `plugins` in `opencode.jsonc`. The steps below are for running from a clone.
+
 The plugin is this directory. Add it to `plugins` in your global `~/.config/opencode/opencode.jsonc` or in a project's `.opencode/opencode.jsonc`:
 
 ```jsonc

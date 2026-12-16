@@ -2,7 +2,12 @@
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "node"],
   "categories": { "correctness": "error", "suspicious": "warn" },
-  "ignorePatterns": ["**/.claude-plugin/types/**", ".agents/**"],
+  "ignorePatterns": [
+    "packages/task-pane/dist/**",
+    "packages/task-pane/README.md",
+    "**/.claude-plugin/types/**",
+    ".agents/**"
+  ],
   "rules": {
     "no-unused-vars": ["error", { "argsIgnorePattern": "^_", "varsIgnorePattern": "^_" }],
     // A terminal UI reads and strips escape sequences on purpose.

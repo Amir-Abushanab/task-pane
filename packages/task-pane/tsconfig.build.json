@@ -1,0 +1,24 @@
+{
+  // Emits the published package: plain JavaScript in the repo's own folder layout,
+  // so paths between files (hook scripts, view.html) work unchanged.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "noCheck": true,
+    "allowImportingTsExtensions": false,
+    "rootDir": "../..",
+    "outDir": "dist",
+    "jsx": "preserve",
+    "jsxImportSource": "@opentui/solid",
+    "removeComments": false
+  },
+  "include": [
+    "../core/src",
+    "../tui/src",
+    "../../adapters/codex/src",
+    "../../adapters/antigravity/src",
+    "../../adapters/opencode/src",
+    "../../adapters/pi/src"
+  ],
+  "exclude": ["../../adapters/*/src/types"]
+}

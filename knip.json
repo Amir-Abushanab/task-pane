@@ -18,7 +18,10 @@
       "entry": ["src/mcp.ts", "src/track.ts"]
     },
     "adapters/opencode": {},
-    "adapters/pi": {}
+    "adapters/pi": {},
+    "packages/task-pane": {
+      "ignoreDependencies": ["@anthropic-ai/sdk"]
+    }
   },
   "ignoreBinaries": ["pbcopy", "rex"],
   "ignoreDependencies": ["claude-code", "solid-js", "@opentui/solid"]

@@ -8,6 +8,8 @@ The list is written to `~/.task-pane/sessions/pi/<session-id>.json`, the same fi
 
 ## Install
 
+From npm: `pi install npm:task-pane`. The steps below are for running from a clone.
+
 pi loads the extension from this package's `src/index.ts` as TypeScript. It needs `@task-pane/core` from this workspace, so run `pnpm install` at the repo root first.
 
 To try it once:

@@ -5,3 +5,4 @@ dist/
 .opencode/
 .agents/
 .DS_Store
+packages/task-pane/README.md

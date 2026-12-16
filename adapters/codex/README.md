@@ -12,6 +12,8 @@ Tested with codex-cli 0.177.4 and Node 26.
 
 ## Install
 
+From npm: `npm i -g task-pane && task-pane install codex`. The steps below are for running from a clone.
+
 ```sh
 cd ~/Code/task-pane && pnpm install
 node adapters/codex/src/cli.ts install          # writes ~/.task-pane/codex-marketplace

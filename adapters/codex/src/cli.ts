@@ -15,6 +15,8 @@ import { HARNESS } from './state.ts'
 import { runTracker } from './tracker.ts'
 
 const SRC = import.meta.dirname
+// .ts in the repo, .js in the npm package.
+const EXT = path.extname(import.meta.filename)
 const PKG = JSON.parse(fs.readFileSync(path.join(SRC, '..', 'package.json'), 'utf8')) as { version: string }
 
 export const PLUGIN = 'task-pane'
@@ -28,7 +30,7 @@ export const HOOK_EVENTS = ['SessionStart', 'UserPromptSubmit', 'PostToolUse', '
 export function pluginFiles(opt: { node?: string; src?: string; version?: string } = {}): Record<string, unknown> {
   const node = opt.node ?? process.execPath
   const src = opt.src ?? SRC
-  const command = `${sq(node)} --no-warnings ${sq(path.join(src, 'hook.ts'))}`
+  const command = `${sq(node)} --no-warnings ${sq(path.join(src, `hook${EXT}`))}`
   const hooks: Record<string, unknown[]> = {}
   // Codex caps SessionEnd hooks at 3 s.
   for (const e of HOOK_EVENTS)
@@ -64,7 +66,7 @@ export function pluginFiles(opt: { node?: string; src?: string; version?: string
       mcpServers: {
         task_pane: {
           command: node,
-          args: ['--no-warnings', path.join(src, 'statusline.ts')],
+          args: ['--no-warnings', path.join(src, `statusline${EXT}`)],
           // MCP servers get a trimmed environment: pass on where the session files live.
           env_vars: ['TASK_PANE_HOME', 'HOME'],
           startup_timeout_sec: 10,
@@ -113,7 +115,7 @@ Then, once, in an interactive \`codex\`:
   /experimental  turn on "Custom status line", restart codex, then
   /statusline  choose a status line provider -> task-pane
 
-Show the editable list in a tmux split: packages/tui/bin/task-pane open --harness codex`)
+Show the editable list in a tmux or Rex split: task-pane open --harness codex`)
 }
 
 function status(args: string[]) {

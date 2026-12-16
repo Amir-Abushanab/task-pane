@@ -101,7 +101,7 @@ export function pluginFiles(o: {
 export function buildPlugin(out: string, o: Partial<Parameters<typeof pluginFiles>[0]> = {}) {
   const files = pluginFiles({
     node: o.node ?? process.execPath,
-    cli: o.cli ?? path.join(import.meta.dirname, 'cli.ts'),
+    cli: o.cli ?? path.join(import.meta.dirname, `cli${path.extname(import.meta.filename)}`),
     agy: o.agy === undefined ? findAgy() : o.agy,
     taskPaneHome: o.taskPaneHome ?? process.env.TASK_PANE_HOME,
   })

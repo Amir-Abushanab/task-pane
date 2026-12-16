@@ -1,0 +1,70 @@
+{
+  "name": "task-pane",
+  "version": "0.1.0",
+  "description": "A live, editable task list for your coding agent, in a pane beside it. For Claude Code, Codex, OpenCode, pi and Antigravity.",
+  "keywords": [
+    "antigravity",
+    "claude-code",
+    "codex",
+    "coding-agent",
+    "opencode",
+    "opencode-plugin",
+    "pi-package",
+    "task-list",
+    "tmux",
+    "todo"
+  ],
+  "homepage": "https://github.com/Amir-Abushanab/task-pane#readme",
+  "bugs": "https://github.com/Amir-Abushanab/task-pane/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Amir-Abushanab/task-pane.git",
+    "directory": "packages/task-pane"
+  },
+  "bin": {
+    "task-pane": "dist/packages/tui/src/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./dist/adapters/opencode/src/server.js",
+    "./tui": "./dist/adapters/opencode/src/tui.jsx",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "prepack": "node build.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "@earendil-works/pi-tui": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "pi": {
+    "extensions": [
+      "./dist/adapters/pi/src/index.js"
+    ]
+  }
+}

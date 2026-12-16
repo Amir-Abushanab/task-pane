@@ -5,5 +5,12 @@
   "singleQuote": true,
   "arrowParens": "avoid",
   "trailingComma": "all",
-  "ignorePatterns": ["pnpm-lock.yaml", "**/.claude-plugin/types/**", ".agents/**", "*.md"]
+  "ignorePatterns": [
+    "packages/task-pane/dist/**",
+    "packages/task-pane/README.md",
+    "pnpm-lock.yaml",
+    "**/.claude-plugin/types/**",
+    ".agents/**",
+    "*.md"
+  ]
 }

@@ -62,7 +62,10 @@ export async function runTracker(r: TrackRequest, ask: Ask): Promise<void> {
 export const logPath = () => path.join(home(), 'antigravity', 'tracker.log')
 
 /** Starts `cli.ts track` detached, so the hook returns at once. */
-export function spawnTracker(r: TrackRequest, cli = path.join(import.meta.dirname, 'cli.ts')) {
+export function spawnTracker(
+  r: TrackRequest,
+  cli = path.join(import.meta.dirname, `cli${path.extname(import.meta.filename)}`),
+) {
   const log = logPath()
   fs.mkdirSync(path.dirname(log), { recursive: true })
   try {

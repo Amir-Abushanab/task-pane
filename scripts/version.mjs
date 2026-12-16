@@ -18,6 +18,7 @@ const json = f => ({ file: f, pattern: /("version":\s*")(\d+\.\d+\.\d+)(")/ })
 const targets = [
   json('packages/core/package.json'),
   json('packages/tui/package.json'),
+  json('packages/task-pane/package.json'),
   ...['antigravity', 'claude-code', 'codex', 'opencode', 'pi'].map(a => json(`adapters/${a}/package.json`)),
   json('adapters/claude-code/.claude-plugin/plugin.json'),
   {

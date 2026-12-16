@@ -16,6 +16,8 @@ The terminal pane works everywhere. Run `packages/tui/bin/task-pane watch -H ant
 
 ## Install
 
+From npm: `npm i -g task-pane && task-pane install antigravity`. The steps below are for running from a clone.
+
 Requires Node 23.6 or later, because the plugin runs the TypeScript directly. The checkout must stay where it is, because the plugin's commands point back to it.
 
 ```sh

@@ -6,7 +6,8 @@ import * as fs from 'node:fs'
 import * as path from 'node:path'
 import { home } from '@task-pane/core/node'
 
-const TRACKER = path.join(import.meta.dirname, 'tracker.ts')
+// tracker.ts in the repo, tracker.js in the npm package.
+const TRACKER = path.join(import.meta.dirname, `tracker${path.extname(import.meta.filename)}`)
 
 /** Runs `tracker.ts <session>` detached; its output goes to ~/.task-pane/logs/codex-tracker.log. */
 export function startTracker(session: string, args: string[] = [session]) {

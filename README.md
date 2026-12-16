@@ -20,17 +20,17 @@ A small, cheap model reads the conversation and keeps the list up to date. You c
 
 ## Install
 
-You need Node 23.6+ and pnpm. Clone the repo and run `pnpm install`, then set up your agent:
-
 | Agent | Setup |
 | --- | --- |
 | Claude Code | `/plugin install task-pane --marketplace Amir-Abushanab/task-pane` |
-| Codex | `node adapters/codex/src/cli.ts install --apply`, then choose **Trust all** for the hooks the next time Codex starts |
-| OpenCode | Add `"plugins": ["/path/to/task-pane/adapters/opencode"]` to `opencode.jsonc` |
-| pi | `pi -e /path/to/task-pane/adapters/pi` |
-| Antigravity | `node adapters/antigravity/src/cli.ts build-plugin`, then `agy plugin install ~/.task-pane/antigravity/plugin/task-pane` |
+| Codex | `npm i -g task-pane && task-pane install codex`, then choose **Trust all** for the hooks the next time Codex starts |
+| OpenCode | Add `"plugins": ["task-pane"]` to `opencode.jsonc` |
+| pi | `pi install npm:task-pane` |
+| Antigravity | `npm i -g task-pane && task-pane install antigravity` |
 
-There's also a terminal version that works with any of them. Link it onto your PATH with `ln -s "$PWD/packages/tui/bin/task-pane" ~/.local/bin/`, then run `task-pane open` to show the list in a tmux or Rex split. Press `?` in the pane for the key bindings.
+`npm i -g task-pane` also gives you a terminal version that works with any of them: `task-pane open` shows the list in a tmux or Rex split. Press `?` in the pane for the key bindings. Node 22 or later is required.
+
+To run from a clone instead, see the [guide](docs/guide.md#running-from-a-clone).
 
 ## Switching agents
 

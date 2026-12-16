@@ -20,7 +20,7 @@ packages/tui/bin/task-pane           # or run it in a split you made yourself
 packages/tui/bin/task-pane status    # a one-line summary for a tmux status bar
 ```
 
-It shows the most recent agent session in the current folder. To put `task-pane` on your PATH, run `ln -s /path/to/task-pane/packages/tui/bin/task-pane ~/.local/bin/`.
+It shows the most recent agent session in the current folder. `npm i -g task-pane` puts `task-pane` on your PATH; from a clone, run `ln -s /path/to/task-pane/packages/tui/bin/task-pane ~/.local/bin/` instead.
 
 | Key | Action |
 |---|---|
@@ -74,6 +74,24 @@ To have new sessions pick up unfinished work automatically, set `TASK_PANE_CARRY
 
 TypeScript runs directly on Node 23.6+, so there's no build step. `pnpm check` runs the linters, type checks and tests. The reasoning behind the main design choices is in [DECISIONS.md](../DECISIONS.md).
 
+## Running from a clone
+
+You need Node 23.6+ (TypeScript runs directly, with no build step) and pnpm. Clone the repo and run `pnpm install`, then point your agent at the clone:
+
+| Agent | Setup |
+| --- | --- |
+| Claude Code | `claude --plugin-dir /path/to/task-pane/adapters/claude-code` |
+| Codex | `node adapters/codex/src/cli.ts install --apply` |
+| OpenCode | Add `"plugins": ["/path/to/task-pane/adapters/opencode"]` to `opencode.jsonc` |
+| pi | `pi -e /path/to/task-pane/adapters/pi` |
+| Antigravity | `node adapters/antigravity/src/cli.ts build-plugin`, then `agy plugin install ~/.task-pane/antigravity/plugin/task-pane` |
+
+`packages/tui/bin/task-pane install <agent>` does the same, using the clone. Codex and Antigravity point at the clone by absolute path, so run the install again if you move it.
+
 ## Releasing
 
-The version lives in the root `package.json`. `pnpm version:bump patch` (or `minor`, `major`, or an exact version) updates it everywhere it appears, including the Claude Code plugin manifest, and `pnpm lint` fails if any copy disagrees. Push the bump to `main`: once CI passes, it tags the commit and publishes a GitHub Release listing the commits since the previous one. Claude Code users then get the new version with `/plugin update`; everyone else updates with `git pull`.
+The version lives in the root `package.json`. `pnpm version:bump patch` (or `minor`, `major`, or an exact version) updates it everywhere it appears, including the Claude Code plugin manifest and the npm package, and `pnpm lint` fails if any copy disagrees.
+
+Push the bump to `main`. Once CI passes, it tags the commit, publishes a GitHub Release listing the commits since the previous one, and publishes the `task-pane` package to npm. Claude Code users get the new version with `/plugin update`, npm users with `npm i -g task-pane` (pi: `pi update`), and clones with `git pull`.
+
+The npm package (`packages/task-pane`) is built by `node packages/task-pane/build.mjs`: it compiles the core, the terminal pane and the Codex, Antigravity, OpenCode and pi adapters to JavaScript in `dist/`, keeping the repo's folder layout. CI publishes through npm trusted publishing, so no token is stored. That only works for a package that already exists, so the very first version was published by hand (`npm login`, then `npm publish` in `packages/task-pane`), after which the repo was added as the package's trusted publisher on npmjs.com (workflow `ci.yml`).

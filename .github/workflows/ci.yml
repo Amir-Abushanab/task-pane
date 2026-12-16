@@ -34,22 +34,30 @@ jobs:
         run: pnpm -r --filter '!@task-pane/claude-code' typecheck
       - name: Test
         run: pnpm -r --no-bail --filter '!@task-pane/claude-code' test
+      - name: Build and check the npm package
+        working-directory: packages/task-pane
+        run: |
+          node build.mjs
+          node dist/packages/tui/src/cli.js --help > /dev/null
+          npm pack --dry-run
 
-  # When a push to main carries a version with no tag yet, tag it and publish a
-  # GitHub Release listing the commits since the last one. Bump with `pnpm version:bump patch`.
+  # When a push to main carries a version with no tag yet, tag it and publish a GitHub
+  # Release listing the commits since the last one; then publish that version to npm
+  # if it isn't there yet. Bump with `pnpm version:bump patch`.
   release:
     needs: check
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     permissions:
       contents: write
+      id-token: write # npm trusted publishing
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Release if the version is new
+      - name: GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -70,3 +78,23 @@ jobs:
             fi
           } > notes.md
           gh release create "$tag" --target "$GITHUB_SHA" --title "$tag" --notes-file notes.md
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - name: Publish to npm
+        working-directory: packages/task-pane
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "task-pane@$version" version >/dev/null 2>&1; then
+            echo "task-pane@$version is already on npm"
+            exit 0
+          fi
+          if ! npm view task-pane name >/dev/null 2>&1; then
+            echo "::warning::task-pane isn't on npm yet. Publish the first version by hand (see docs/guide.md), then set up trusted publishing."
+            exit 0
+          fi
+          pnpm install --frozen-lockfile
+          npm publish --provenance

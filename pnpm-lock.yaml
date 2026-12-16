@@ -249,6 +249,22 @@ importers:
         specifier: ^1.20.0
         version: 1.20.0(zod@4.6.7)
 
+  packages/task-pane:
+    dependencies:
+      '@anthropic-ai/sdk':
+        specifier: ^1.20.0
+        version: 1.20.0(zod@4.6.7)
+      '@earendil-works/pi-coding-agent':
+        specifier: '*'
+        version: 1.10.0(@smithy/signature-v4@5.7.6)(google-auth-library@10.9.1(supports-color@7.2.0))(supports-color@7.2.0)(ws@8.23.2)(zod@4.6.7)
+      '@earendil-works/pi-tui':
+        specifier: '*'
+        version: 1.10.0
+    devDependencies:
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+
   packages/tui:
     dependencies:
       '@task-pane/core':
