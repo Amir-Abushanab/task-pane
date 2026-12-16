@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "task-pane as a Claude Code mod: the native pane, plus the shared session file.",
+  "license": "MIT",
   "scripts": {
     "test": "claude plugin test .",
     "typecheck": "tsc -p ."

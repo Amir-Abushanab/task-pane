@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "task-pane for the Codex CLI: a plugin whose hooks feed the side tracker and deliver the person's edits, plus a status-line provider.",
+  "license": "MIT",
   "bin": {
     "task-pane-codex": "./src/cli.ts"
   },

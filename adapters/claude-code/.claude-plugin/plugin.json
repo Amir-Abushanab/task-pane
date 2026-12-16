@@ -2,5 +2,10 @@
   "name": "task-pane",
   "version": "0.1.0",
   "description": "A side pane of the agent's tasks, tracked on the side, that you can reorder, nest, check off and edit while it works",
-  "types": "./types/index.d.ts"
+  "license": "MIT",
+  "types": "./types/index.d.ts",
+  "author": {
+    "name": "Amir Abushanab"
+  },
+  "icon": "./.claude-plugin/icon.png"
 }

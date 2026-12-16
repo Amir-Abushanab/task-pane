@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "task-pane in a terminal: a tmux or Rex side pane that shows and edits any harness's task list.",
+  "license": "MIT",
   "bin": {
     "task-pane": "./bin/task-pane"
   },

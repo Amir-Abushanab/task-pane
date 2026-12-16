@@ -83,7 +83,6 @@ Each adapter's `DECISIONS.md` has the full list: [OpenCode](adapters/opencode/DE
 
 ## Open questions
 
-- **License.** None is chosen yet. `claude plugin validate` warns that the plugin directory needs one.
 - **More harnesses.** A shared Claude-style hook kit for Copilot, Droid and Grok Build is not built.
 
 ## Known issues

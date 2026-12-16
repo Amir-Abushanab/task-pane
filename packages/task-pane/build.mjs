@@ -60,4 +60,5 @@ const readme = fs
   .replace(/src="assets\//g, 'src="https://raw.githubusercontent.com/Amir-Abushanab/task-pane/main/assets/')
   .replace(/\]\((?!https?:)([^)]+)\)/g, '](https://github.com/Amir-Abushanab/task-pane/blob/main/$1)')
 fs.writeFileSync(path.join(here, 'README.md'), readme)
+fs.copyFileSync(path.join(root, 'LICENSE'), path.join(here, 'LICENSE'))
 console.log(`built task-pane ${version} into ${path.relative(root, dist)}`)

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "The task list shared by every task-pane adapter: list model, edits, tracker prompts and merge, the session file.",
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",

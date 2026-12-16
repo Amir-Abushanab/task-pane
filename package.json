@@ -2,6 +2,7 @@
   "name": "task-pane-workspace",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "test": "pnpm -r --if-present test",

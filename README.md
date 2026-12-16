@@ -43,3 +43,7 @@ Lists can move between agents working in the same folder. To pick up where anoth
 - [Design decisions](DECISIONS.md)
 
 Run `pnpm check` to lint, type-check and test everything.
+
+## License
+
+MIT

@@ -7,6 +7,7 @@
     "opencode",
     "opencode-plugin"
   ],
+  "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",
